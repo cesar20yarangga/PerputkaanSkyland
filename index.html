@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Untuk Julian Rose Maria Tulus</title>
+  <style>
+    :root {
+      --bg1: #0b070a;
+      --bg2: #240d18;
+      --rose: #ff4d6d;
+      --gold: #f6c98e;
+      --text: #fff5f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 50% 25%, var(--bg2), var(--bg1) 72%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(460px, 100%);
+      padding: 38px 28px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 182, 198, 0.25);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58);
+    }
+    .rose {
+      font-size: 56px;
+      display: inline-block;
+      animation: pulse 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(255, 77, 109, 0.6));
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .label {
+      margin-top: 14px;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255, 182, 198, 0.85);
+    }
+    h1 {
+      margin-top: 6px;
+      font-size: 24px;
+      line-height: 1.3;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+    }
+    #msg {
+      margin-top: 18px;
+      min-height: 82px;
+      font-size: 16px;
+      line-height: 1.7;
+      color: rgba(255, 245, 247, 0.94);
+    }
+    .btn {
+      margin-top: 22px;
+      padding: 13px 28px;
+      border: 0;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, var(--rose), #b5173b);
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 77, 109, 0.35);
+      transition: transform 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .note {
+      margin-top: 20px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--gold);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.55s ease;
+    }
+    .note.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <main class="card">
+    <div class="rose">🌹</div>
+    <p class="label">Untuk</p>
+    <h1>JULIAN ROSE MARIA TULUS</h1>
+    <p id="msg"></p>
+    <button class="btn" id="openBtn">Buka Kejutan</button>
+    <p class="note" id="note">
+      Terima kasih sudah hadir dan selalu jadi alasan paling tenang di setiap hari.<br>
+      — Dari Ceca
+    </p>
+  </main>
+
+  <script>
+    const lines = [
+      "Di antara banyak hal yang berubah,",
+      "ada satu nama yang selalu ingin kujaga:",
+      "Julian Rose Maria Tulus."
+    ];
+    const msgEl = document.getElementById("msg");
+    let li = 0, ci = 0;
+
+    function typeNext() {
+      if (li >= lines.length) return;
+      const line = lines[li];
+      msgEl.innerHTML =
+        lines.slice(0, li).join("<br>") +
+        (li > 0 ? "<br>" : "") +
+        line.slice(0, ci + 1);
+      ci++;
+      if (ci < line.length) {
+        setTimeout(typeNext, 55);
+      } else {
+        li++;
+        ci = 0;
+        setTimeout(typeNext, 420);
+      }
+    }
+    typeNext();
+
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let w, h, petals = [];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function spawnPetals(count = 28, burst = false) {
+      for (let i = 0; i < count; i++) {
+        petals.push({
+          x: Math.random() * w,
+          y: burst ? h * 0.55 + (Math.random() - 0.5) * 80 : Math.random() * -h,
+          r: 4 + Math.random() * 6,
+          vy: (burst ? -2.4 : 0.8) + Math.random() * 1.6,
+          vx: (Math.random() - 0.5) * 1.4,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.05,
+          alpha: 0.45 + Math.random() * 0.5
+        });
+      }
+    }
+    spawnPetals(28);
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of petals) {
+        p.x += p.vx + Math.sin(p.rot) * 0.35;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y > h + 20) {
+          p.y = -15;
+          p.x = Math.random() * w;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = `rgba(255, 110, 140, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.2, p.r * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    document.getElementById("openBtn").addEventListener("click", () => {
+      document.getElementById("note").classList.add("show");
+      spawnPetals(50, true);
+    });
+  </script>
+</body>
+</html>
